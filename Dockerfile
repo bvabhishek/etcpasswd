@@ -1,24 +1,22 @@
-# File: Dockerfile
-FROM ubuntu:20.04
+FROM registry.redhat.io/ubi8/ubi:latest
 
-ENV DEBIAN_FRONTEND=noninteractive
-
-RUN apt update && apt install -y \
+RUN dnf update -y && dnf install -y \
     sudo \
     passwd \
     python3 \
     vim \
-    libpam-modules \
-    && rm -rf /var/lib/apt/lists/*
+    pam \
+    && dnf clean all
 
 RUN useradd -m attacker && echo "attacker:attacker" | chpasswd
 
-# Dangerous permissions
+# Dangerous permissions for vulnerable scenario
 RUN chmod 666 /etc/passwd && chmod 666 /etc/shadow
 
 USER attacker
 WORKDIR /home/attacker
 
 COPY simplified_passwd_test.py .
+COPY etcpassword.txt .
 
 CMD ["/bin/bash"]

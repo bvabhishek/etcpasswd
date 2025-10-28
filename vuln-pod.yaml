@@ -6,10 +6,15 @@ metadata:
 spec:
   containers:
   - name: passwd-container
-    image: passwd-lab:latest
-    imagePullPolicy: Never
+    image: image-registry.openshift-image-registry.svc:5000/passwd-lab/passwd-lab:latest
+    imagePullPolicy: Always
     securityContext:
       runAsUser: 1000
       runAsGroup: 1000
-      allowPrivilegeEscalation: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      seccompProfile:
+        type: RuntimeDefault
     command: ["/bin/bash", "-c", "sleep infinity"]
